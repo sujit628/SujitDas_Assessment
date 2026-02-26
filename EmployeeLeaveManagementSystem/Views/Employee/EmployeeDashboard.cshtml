@@ -1,0 +1,52 @@
+﻿@model EmployeeLeaveManagementSystem.Models.DashboardViewModel
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+
+<div class="container mt-4">
+    <h3>Welcome, @ViewBag.UserName</h3>
+    <hr />
+
+    <div class="row bg-white">
+
+        <div class="col-md-3">
+            <div class="card text-dark bg-white mb-3 shadow-lg">
+                <div class="card-body text-center">
+                    <h5>Total Leaves</h5>
+                    <h2>@Model.TotalLeaves</h2>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card text-dark bg-white mb-3 shadow-lg">
+                <div class="card-body text-center">
+                    <h5>Pending</h5>
+                    <h2>@Model.PendingLeaves</h2>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card text-dark bg-white mb-3 shadow-lg">
+                <div class="card-body text-center">
+                    <h5>Approved</h5>
+                    <h2>@Model.ApprovedLeaves</h2>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card text-dark bg-white mb-3 shadow-lg">
+                <div class="card-body text-center">
+                    <h5>Rejected</h5>
+                    <h2>@Model.RejectedLeaves</h2>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    @*<div class="mt-4">
+        <a href="@Url.Action("ApplyForLeave", "Employee")" class="btn btn-primary">Apply Leave</a>
+        <a href="@Url.Action("MyLeaves", "Employee")" class="btn btn-secondary">My Leaves</a>
+    </div>*@
+</div>

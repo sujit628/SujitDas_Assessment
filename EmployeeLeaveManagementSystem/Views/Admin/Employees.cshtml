@@ -1,0 +1,194 @@
+﻿@model List<EmployeeLeaveManagementSystem.Models.User>
+
+@{
+    ViewBag.Title = "Manage Employees";
+}
+
+<div class="container mt-4">
+    <h3 class="mb-3">Manage Employees</h3>
+
+    <button class="btn btn-outline-info mb-3" onclick="openAddModal()">
+        <i class="fa fa-plus"></i> Add Employee
+    </button>
+
+    <table class="table shadow-lg p-3 mb-4 bg-white text-center">
+        <thead class="table-light">
+            <tr>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Phone</th>
+                <th>Status</th>
+                <th width="180">Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var emp in Model)
+            {
+                <tr>
+                    <td>@emp.Name</td>
+                    <td>@emp.Email</td>
+                    <td>@emp.Phone</td>
+                    <td>
+                        @if (emp.IsActive)
+                        {
+                            <span class="badge bg-success">Active</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-danger">Inactive</span>
+                        }
+                    </td>
+                    <td>
+                        <button class="btn btn-sm"
+                                onclick="openEditModal('@emp.Id','@emp.Name','@emp.Email','@emp.Phone')">
+                            <i class="fa fa-pen"></i>
+                        </button>
+
+                        <button class="btn btn-sm toggle-btn @(emp.IsActive ? "" : "")"
+                                data-id="@emp.Id">
+                            @Html.Raw(emp.IsActive
+                                ? "<i class=\"fa fa-toggle-off text-secondary\"></i>"
+                                : "<i class=\"fa fa-toggle-on text-success\"></i>")
+                        </button>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+<!-- ================= MODAL ================= -->
+<div class="modal fade" id="employeeModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content shadow">
+
+            @using (Html.BeginForm("SaveEmployee", "Admin", FormMethod.Post))
+            {
+                @Html.AntiForgeryToken()
+
+                <div class="modal-header">
+                    <h5 class="modal-title" id="modalTitle">Add Employee</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+
+                <div class="modal-body">
+
+                    @Html.Hidden("Id", "", new { id = "EmployeeId" })
+
+                    <div class="mb-3">
+                        <label>Name</label>
+                        <input type="text" name="Name" id="Name" class="form-control" required />
+                    </div>
+
+                    <div class="mb-3">
+                        <label>Email</label>
+                        <input type="email" name="Email" id="Email" class="form-control" required />
+                    </div>
+
+                    <div class="mb-3">
+                        <label>Phone</label>
+                        <input type="text" name="Phone" id="Phone" class="form-control" />
+                    </div>
+
+                    <div class="mb-3" id="passwordDiv">
+                        <label>Password</label>
+                        <input type="password" name="Password" id="Password" class="form-control" />
+                    </div>
+
+                </div>
+
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-info">Save</button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                </div>
+            }
+
+        </div>
+    </div>
+</div>
+
+@section scripts{
+    <script>
+    function openAddModal() {
+        $("#modalTitle").text("Add Employee");
+        $("#EmployeeId").val("");
+        $("#Name").val("");
+        $("#Email").val("");
+        $("#Phone").val("");
+        $("#Password").val("");
+        $("#passwordDiv").show();
+        var modal = new bootstrap.Modal(document.getElementById('employeeModal'));
+        modal.show();
+    }
+
+    function openEditModal(id, name, email, phone) {
+        $("#modalTitle").text("Edit Employee");
+        $("#EmployeeId").val(id);
+        $("#Name").val(name);
+        $("#Email").val(email);
+        $("#Phone").val(phone);
+        $("#Password").val("");
+        $("#passwordDiv").hide(); // hide password when editing
+        var modal = new bootstrap.Modal(document.getElementById('employeeModal'));
+        modal.show();
+        }
+
+
+        ///toggle
+ 
+    $(document).ready(function () {
+
+        $(".toggle-btn").click(function () {
+
+            var button = $(this);
+            var userId = button.data("id");
+
+            if (!confirm("Are you sure you want to change status?"))
+                return;
+
+            $.ajax({
+                url: '@Url.Action("ToggleUserStatus", "Admin")',
+                type: 'POST',
+                data: { id: userId },
+                success: function (response) {
+
+                    if (response.success) {
+
+                        // Toggle icon only
+                        if (button.find('i').hasClass('fa-toggle-off')) {
+                            button.find('i')
+                                .removeClass('fa-toggle-off text-secondary')
+                                .addClass('fa-toggle-on text-success');
+                        } else {
+                            button.find('i')
+                                .removeClass('fa-toggle-on text-success')
+                                .addClass('fa-toggle-off text-secondary');
+                        }
+
+                        // Update badge
+                        var row = button.closest("tr");
+                        var badge = row.find("span.badge");
+
+                        if (badge.hasClass("bg-success")) {
+                            badge.removeClass("bg-success")
+                                .addClass("bg-danger")
+                                .text("Inactive");
+                        } else {
+                            badge.removeClass("bg-danger")
+                                .addClass("bg-success")
+                                .text("Active");
+                        }
+                    } else {
+                        alert("Error updating status.");
+                    }
+                },
+                error: function () {
+                    alert("Something went wrong.");
+                }
+            });
+
+        });
+
+    });
+    </script>
+}

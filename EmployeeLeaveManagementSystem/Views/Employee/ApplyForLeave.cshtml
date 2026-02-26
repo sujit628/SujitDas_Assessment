@@ -1,0 +1,91 @@
+﻿@model EmployeeLeaveManagementSystem.Models.LeaveDetail
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+
+<div class="container mt-5">
+    <div class="card shadow-lg">
+        <div class="card-header bg-light text-dark">
+            <h4 class="text-center">Apply for Leave</h4>
+        </div>
+        <div class="card-body">
+
+            @using (Html.BeginForm(null, null, FormMethod.Post, new { id = "leaveForm" }))
+            {
+                @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+
+                <div class="mb-3">
+                    <label>Reason</label>
+                    @Html.TextAreaFor(m => m.Reason, new { @class = "form-control" })
+                    @Html.ValidationMessageFor(m => m.Reason, "", new { @class = "text-danger" })
+                </div>
+
+                <div class="mb-3">
+                    <label>From Date</label>
+                    @Html.TextBoxFor(m => m.FromDate, "{0:yyyy-MM-dd}",
+                        new { @type = "date", @class = "form-control" })
+                    @Html.ValidationMessageFor(m => m.FromDate, "", new { @class = "text-danger" })
+                </div>
+
+                <div class="mb-3">
+                    <label>To Date</label>
+                    @Html.TextBoxFor(m => m.ToDate, "{0:yyyy-MM-dd}",
+                        new { @type = "date", @class = "form-control" })
+                    @Html.ValidationMessageFor(m => m.ToDate, "", new { @class = "text-danger" })
+                </div>
+
+                <button type="submit" class="btn btn-sm btn-outline-primary">Submit</button>
+                <a href="/Employee/EmployeeDashboard" class="btn btn-sm btn-secondary">Back</a>
+            }
+
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+
+        var form = document.getElementById("leaveForm");
+        var fromInput = document.getElementById("FromDate");
+        var toInput = document.getElementById("ToDate");
+
+        form.addEventListener("submit", function (e) {
+
+            // Remove old error
+            var oldError = document.querySelector(".date-error");
+            if (oldError) oldError.remove();
+
+            var fromValue = fromInput.value;
+            var toValue = toInput.value;
+
+            if (fromValue && toValue) {
+
+                // For type="date" format is yyyy-MM-dd
+                var fromDate = new Date(fromValue);
+                var toDate = new Date(toValue);
+
+                if (fromDate > toDate) {
+
+                    var error = document.createElement("small");
+                    error.className = "text-danger date-error";
+                    error.innerText = "To Date must be greater than or equal to From Date.";
+
+                    toInput.parentNode.appendChild(error);
+
+                    e.preventDefault();
+                }
+            }
+
+        });
+
+        // ✅ Prevent selecting past dates
+        var today = new Date().toISOString().split("T")[0];
+        fromInput.setAttribute("min", today);
+        toInput.setAttribute("min", today);
+
+        // ✅ Automatically set ToDate minimum after selecting FromDate
+        fromInput.addEventListener("change", function () {
+            toInput.setAttribute("min", this.value);
+        });
+
+    });
+</script>
